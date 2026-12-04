@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0d5c4d" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#101614" media="(prefers-color-scheme: dark)" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Seguros" />
+<meta name="application-name" content="Archivo digital de seguros" />
+<link rel="manifest" href="assets/manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<title>Archivo digital de seguros</title>
+<style>
+  :root{
+    --bg:#eef2f0;
+    --surface:#ffffff;
+    --surface-2:#f6f8f7;
+    --ink:#16211d;
+    --ink-soft:#43534d;
+    --ink-faint:#6b7a74;
+    --line:#d8e0dc;
+    --brand:#0d5c4d;
+    --brand-ink:#ffffff;
+    --brand-soft:#e2efeb;
+    --amber:#b45309;
+    --amber-bg:#fdf3e3;
+    --red:#b3261e;
+    --red-bg:#fbeae9;
+    --green:#177245;
+    --green-bg:#e6f4ec;
+    --wa:#1faa55;
+    --shadow:0 1px 2px rgba(16,32,27,.06),0 8px 24px -12px rgba(16,32,27,.18);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101614;
+      --surface:#1a2220;
+      --surface-2:#212b28;
+      --ink:#eef3f1;
+      --ink-soft:#b9c6c1;
+      --ink-faint:#8fa29a;
+      --line:#33413c;
+      --brand:#2ea88d;
+      --brand-ink:#0b1512;
+      --brand-soft:#173a33;
+      --amber:#f0b269;
+      --amber-bg:#3a2c17;
+      --red:#ff9d97;
+      --red-bg:#3d201d;
+      --green:#7bd8a8;
+      --green-bg:#173528;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.45;
+  }
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,select,input[type="text"],input[type="tel"],input[type="date"],input[type="search"]{min-height:44px}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 64px}
+
+  header.top{padding:10px 0 4px}
+  h1{
+    font-family:"Iowan Old Style",Palatino,Palatino Linotype,Georgia,serif;
+    font-size:clamp(28px,5.4vw,40px);line-height:1.12;margin:0 0 6px;font-weight:700;letter-spacing:-.01em;
+  }
+  .sub{color:var(--ink-soft);margin:0 0 14px;max-width:62ch}
+  .conn{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);
+    border-radius:999px;background:var(--surface);font-size:13.5px;color:var(--ink-soft);
+  }
+  .conn .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+  .conn.ok .dot{background:var(--green)}
+  .conn.err .dot{background:var(--red)}
+  .conn small{color:var(--ink-faint)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--ink-faint);letter-spacing:.02em}
+  .stat.warn b{color:var(--amber)}
+  .stat.bad b{color:var(--red)}
+  @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  section.card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-top:16px;
+  }
+  section.card h2{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:21px;margin:0 0 4px;font-weight:700;
+  }
+  section.card h2 .step{
+    display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:var(--brand);color:var(--brand-ink);font-family:system-ui,sans-serif;font-size:14px;font-weight:700;
+    vertical-align:3px;margin-right:8px;
+  }
+  .hint{color:var(--ink-faint);font-size:14px;margin:0 0 14px}
+  .hidden{display:none !important}
+
+  label{display:block;font-size:13.5px;font-weight:600;color:var(--ink-soft);margin:0 0 5px}
+  input[type="text"],input[type="tel"],input[type="date"],input[type="search"],select,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);color:var(--ink);
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid .full{grid-column:1/-1}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row > *{flex:none}
+  .row .grow{flex:1 1 200px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid transparent;
+    background:var(--brand);color:var(--brand-ink);font-weight:650;cursor:pointer;text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  .btn.ghost{background:transparent;color:var(--brand);border-color:transparent;padding:10px 8px}
+  .btn.danger{background:var(--surface);color:var(--red);border-color:var(--line)}
+  .btn.wa{background:var(--wa);color:#fff}
+  .btn.small{min-height:38px;padding:7px 13px;font-size:14.5px}
+  .btn[disabled]{opacity:.55;cursor:wait}
+
+  .alert-item{
+    border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:10px;
+    padding:12px 14px;margin-top:10px;background:var(--amber-bg);
+  }
+  .alert-item.expired{border-left-color:var(--red);background:var(--red-bg)}
+  .alert-item b{font-size:16px}
+  .alert-item .meta{color:var(--ink-soft);font-size:14px;margin:2px 0 10px}
+
+  .badge{
+    display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:650;vertical-align:1px;
+  }
+  .badge.vigente{background:var(--green-bg);color:var(--green)}
+  .badge.porvencer{background:var(--amber-bg);color:var(--amber)}
+  .badge.vencida{background:var(--red-bg);color:var(--red)}
+  .badge.pdfok{background:var(--green-bg);color:var(--green)}
+  .badge.nopdf{background:var(--surface-2);color:var(--ink-faint);border:1px solid var(--line)}
+
+  .client{
+    border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--surface);
+  }
+  .client.selected{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+  .client-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+  .client-head .name{font-size:18px;font-weight:700}
+  .client-head .tel{color:var(--ink-soft);font-size:14.5px}
+  .client .units-count{color:var(--ink-faint);font-size:13.5px;margin:2px 0 10px}
+
+  .unit-list{display:grid;gap:8px;margin:10px 0}
+  .unit-chip{
+    display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;width:100%;text-align:left;
+    border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);
+  }
+  .unit-chip.active{border-color:var(--brand);background:var(--brand-soft)}
+  .unit-chip .u-name{font-weight:650}
+  .unit-chip .u-meta{color:var(--ink-soft);font-size:13.5px}
+
+  .detail{
+    border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--surface-2);
+  }
+  .detail dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:12px 0}
+  .detail dt{font-size:12.5px;color:var(--ink-faint);font-weight:600}
+  .detail dd{margin:0;font-size:15.5px;font-weight:550;overflow-wrap:anywhere}
+  @media (max-width:560px){.detail dl{grid-template-columns:1fr 1fr}}
+  .note{font-size:13px;color:var(--ink-faint);margin-top:8px}
+
+  .filebox{
+    border:1.5px dashed var(--line);border-radius:12px;padding:14px;background:var(--surface-2);
+  }
+  .filebox input[type="file"]{width:100%;min-height:44px;padding:8px 0}
+  .pdf-read{
+    display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--green-bg);color:var(--green);
+    font-weight:700;align-items:center;gap:8px;overflow-wrap:anywhere;
+  }
+  .pdf-read.show{display:flex}
+
+  .tools{display:flex;flex-wrap:wrap;gap:10px}
+  .empty{
+    border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--ink-faint);margin-top:12px;
+  }
+
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:60;
+    background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:min(92vw,520px);text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .modal-overlay{
+    position:fixed;inset:0;z-index:70;background:rgba(10,18,15,.5);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal-box{
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);
+    padding:22px;width:100%;max-width:420px;box-shadow:var(--shadow);
+  }
+  .modal-box h3{margin:0 0 8px;font-size:19px}
+  .modal-box p{color:var(--ink-soft);margin:0 0 18px}
+
+  footer{margin-top:26px;color:var(--ink-faint);font-size:13px;text-align:center}
+  a{color:var(--brand)}
+
+  .install-card{border-color:var(--brand)}
+  .install-head{display:flex;gap:14px;align-items:center}
+  .install-head img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:var(--shadow)}
+  .install-head h2{margin:0 0 2px}
+  .install-head p{margin:0;color:var(--ink-faint);font-size:14px}
+  .install-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:560px){.install-steps{grid-template-columns:1fr}}
+  .install-steps .plat{
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2);
+  }
+  .install-steps .plat b{display:block;margin-bottom:6px;font-size:15px}
+  .install-steps ol{margin:0;padding-left:20px;color:var(--ink-soft);font-size:14.5px}
+  .install-steps ol li{margin:3px 0}
+  .installed-note{
+    display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--green-bg);color:var(--green);font-weight:650;
+  }
+  .installed-note.show{display:block}
+  @media (display-mode: standalone){
+    .wrap{padding-top:calc(20px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Archivo digital de seguros</h1>
+    <p class="sub">Clientes, unidades y pólizas en un solo lugar. Los datos se guardan en Firebase (Firestore) y los PDF quedan guardados en este navegador, listos para ver o descargar cuando los necesites.</p>
+    <span class="conn" id="connStatus"><span class="dot"></span><span id="connText">Conectando con Firebase…</span></span>
+  </header>
+
+  <div class="stats" aria-label="Resumen">
+    <div class="stat"><b id="stClientes">0</b><span>Clientes</span></div>
+    <div class="stat"><b id="stPolizas">0</b><span>Pólizas / unidades</span></div>
+    <div class="stat warn"><b id="stPorVencer">0</b><span>Vencen en 7 días</span></div>
+    <div class="stat bad"><b id="stVencidas">0</b><span>Vencidas</span></div>
+  </div>
+
+  <section class="card install-card" id="installCard">
+    <div class="install-head">
+      <img src="assets/icon-192.png" alt="" width="56" height="56" />
+      <div>
+        <h2>Instala la app en tu celular</h2>
+        <p>Queda con su propio ícono en tu pantalla de inicio y se abre a pantalla completa, como cualquier aplicación. Son los mismos datos de Firebase, nada cambia.</p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="installBtn" type="button">Instalar ahora</button>
+    </div>
+    <p class="installed-note" id="installedNote">Ya estás usando la versión instalada. Ábrela desde el ícono «Seguros» de tu pantalla de inicio.</p>
+    <div class="install-steps" id="installSteps">
+      <div class="plat">
+        <b>Android (Chrome)</b>
+        <ol>
+          <li>Toca el botón <b>Instalar ahora</b> de arriba, o abre el menú <b>⋮</b> del navegador.</li>
+          <li>Elige <b>«Instalar app»</b> o <b>«Agregar a pantalla principal»</b>.</li>
+          <li>Confirma con <b>Instalar</b>. El ícono «Seguros» aparece en tu pantalla.</li>
+        </ol>
+      </div>
+      <div class="plat">
+        <b>iPhone (Safari)</b>
+        <ol>
+          <li>Toca el botón de <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li>
+          <li>Elige <b>«Agregar a inicio»</b>.</li>
+          <li>Toca <b>Agregar</b>. El ícono «Seguros» aparece en tu pantalla de inicio.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="alertsCard">
+    <h2>Vencimientos próximos</h2>
+    <p class="hint">Pólizas que vencen en los próximos 7 días o que ya vencieron. Avísale al cliente por WhatsApp desde aquí.</p>
+    <div id="alertsList"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">1</span>Buscar cliente</h2>
+    <p class="hint">Escribe el nombre, teléfono, placas, económico o número de póliza. Al encontrarlo verás todas sus unidades y podrás descargar sus pólizas.</p>
+    <div class="row">
+      <input class="grow" type="search" id="searchInput" placeholder="Ej. Juan Pérez, 924…, placas, económico o no. de póliza" autocomplete="off" />
+      <button class="btn" id="searchBtn" type="button">Buscar</button>
+      <button class="btn secondary" id="clearSearchBtn" type="button">Limpiar búsqueda</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>Registrar cliente nuevo</h2>
+    <p class="hint">El cliente se registra una sola vez. Después le agregas cada unidad con su póliza, una por una.</p>
+    <form id="clientForm">
+      <div class="grid">
+        <div>
+          <label for="cNombre">Nombre del cliente *</label>
+          <input type="text" id="cNombre" placeholder="Nombre completo" autocomplete="name" required />
+        </div>
+        <div>
+          <label for="cTelefono">Teléfono / WhatsApp *</label>
+          <input type="tel" id="cTelefono" placeholder="10 dígitos, ej. 924 000 0000" autocomplete="tel" required />
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="saveClientBtn" type="submit">Guardar cliente y agregar su unidad</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card hidden" id="policyCard">
+    <h2><span class="step">3</span>Agregar unidad y póliza</h2>
+    <p class="hint">Cliente: <b id="policyClientName">—</b>. Cada póliza va ligada a su unidad (el auto al que corresponde).</p>
+    <form id="policyForm">
+      <div class="grid">
+        <div>
+          <label for="pUnidad">Unidad / auto *</label>
+          <input type="text" id="pUnidad" placeholder="Ej. Chevrolet Beat Sedán 2019" required />
+        </div>
+        <div>
+          <label for="pAseguradora">Aseguradora *</label>
+          <select id="pAseguradora" required>
+            <option value="">Selecciona…</option>
+            <option>Afirme</option>
+            <option>Quálitas</option>
+            <option>GNP</option>
+            <option>AXA</option>
+            <option>Mapfre</option>
+            <option>HDI Seguros</option>
+            <option>Chubb</option>
+            <option>ANA Seguros</option>
+            <option>BBVA Seguros</option>
+            <option>Inbursa</option>
+            <option>GPM</option>
+            <option>Otra</option>
+          </select>
+        </div>
+        <div>
+          <label for="pPlacas">Placas</label>
+          <input type="text" id="pPlacas" placeholder="Ej. ABC-123-D" />
+        </div>
+        <div>
+          <label for="pEconomico">No. económico (taxis / flotillas)</label>
+          <input type="text" id="pEconomico" placeholder="Ej. 630" />
+        </div>
+        <div>
+          <label for="pNumero">Número de póliza</label>
+          <input type="text" id="pNumero" placeholder="Ej. VJ26134990" />
+        </div>
+        <div>
+          <label for="pInicio">Inicio de vigencia *</label>
+          <input type="date" id="pInicio" required />
+        </div>
+        <div>
+          <label for="pVencimiento">Vencimiento *</label>
+          <input type="date" id="pVencimiento" required />
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <label>PDF de la póliza</label>
+        <div class="filebox">
+          <input type="file" id="pPdf" accept="application/pdf,.pdf" />
+          <div class="pdf-read" id="pdfReadBadge">PDF LEÍDO: <span id="pdfReadName"></span></div>
+          <p class="note" style="margin:8px 0 0">El PDF se guarda en el almacenamiento permanente de esta página en este navegador. En Firestore solo se guarda su referencia.</p>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="savePolicyBtn" type="submit">Guardar póliza</button>
+        <button class="btn secondary" id="cancelPolicyBtn" type="button">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Clientes y sus unidades</h2>
+    <div class="grid" style="margin-bottom:4px">
+      <div>
+        <label for="fVigencia">Filtrar por vigencia</label>
+        <select id="fVigencia">
+          <option value="todas">Todas</option>
+          <option value="vigente">Vigentes</option>
+          <option value="porvencer">Por vencer (7 días)</option>
+          <option value="vencida">Vencidas</option>
+        </select>
+      </div>
+      <div>
+        <label for="fAseguradora">Filtrar por aseguradora</label>
+        <select id="fAseguradora">
+          <option value="todas">Todas</option>
+        </select>
+      </div>
+    </div>
+    <div id="clientsList"></div>
+    <div class="empty hidden" id="emptyList">Todavía no hay clientes registrados. Registra el primero en el paso 2.</div>
+    <div class="empty hidden" id="emptySearch">Ningún cliente coincide con esa búsqueda o con los filtros. Prueba con otro dato o limpia la búsqueda.</div>
+  </section>
+
+  <section class="card">
+    <h2>Respaldo y exportación</h2>
+    <p class="hint">Exporta todo a Excel (CSV), descarga un respaldo JSON de los datos o restaura un respaldo anterior. Los archivos PDF viven en este navegador y no viajan en el respaldo JSON.</p>
+    <div class="tools">
+      <button class="btn secondary" id="exportCsvBtn" type="button">Exportar a Excel (CSV)</button>
+      <button class="btn secondary" id="backupBtn" type="button">Descargar respaldo (JSON)</button>
+      <button class="btn secondary" id="restoreBtn" type="button">Restaurar respaldo (JSON)</button>
+      <input type="file" id="restoreFile" accept="application/json,.json" class="hidden" />
+    </div>
+  </section>
+
+  <footer>Archivo digital de seguros · Datos en Firebase Firestore (proyecto la-casa-del-abarrotes) · PDF guardados en este navegador</footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-overlay hidden" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-box">
+    <h3 id="confirmTitle">¿Seguro?</h3>
+    <p id="confirmText"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn secondary" id="confirmNo" type="button">Cancelar</button>
+      <button class="btn danger" id="confirmYes" type="button" style="color:#fff;background:var(--red);border-color:var(--red)">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (build clásico / compat) desde CDN -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============ Configuración Firebase: proyecto la-casa-del-abarrotes ============ */
+var firebaseConfig = {
+  apiKey: "AIzaSyDy4S4T52IO50kEoa7LicGiT4CYbORX1kw",
+  authDomain: "la-casa-del-abarrotes.firebaseapp.com",
+  projectId: "la-casa-del-abarrotes",
+  storageBucket: "la-casa-del-abarrotes.firebasestorage.app",
+  messagingSenderId: "767338258704",
+  appId: "1:767338258704:web:8ad5953f35832b77e9c595"
+};
+var COLLECTION = "seguros_clientes";
+
+/* ============ Estado ============ */
+var state = {
+  clients: [],            // [{id, nombre, telefono, polizas:[...]}]
+  selectedClientId: null, // cliente en consulta
+  selectedPolicyId: null, // unidad seleccionada en el selector
+  addingToClientId: null, // cliente al que se le agrega unidad
+  pendingPdfFile: null,   // File elegido en el formulario, aún sin guardar
+  search: "",
+  filtroVigencia: "todas",
+  filtroAseguradora: "todas",
+  db: null,
+  connected: false
+};
+
+/* ============ Utilidades ============ */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function norm(s){
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+}
+function digits(s){ return String(s || "").replace(/\D/g,""); }
+function uid(prefix){ return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function parseFecha(ymd){
+  if(!ymd) return null;
+  var p = String(ymd).split("-");
+  if(p.length !== 3) return null;
+  return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]), 12, 0, 0);
+}
+function fechaLarga(ymd){
+  var d = parseFecha(ymd);
+  if(!d) return "—";
+  return d.getDate() + " de " + MESES[d.getMonth()] + " de " + d.getFullYear();
+}
+function hoyLocal(){
+  var n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0);
+}
+function diasParaVencer(pol){
+  var v = parseFecha(pol.vencimiento);
+  if(!v) return null;
+  return Math.round((v - hoyLocal()) / 86400000);
+}
+function estadoPoliza(pol){
+  var d = diasParaVencer(pol);
+  if(d === null) return {key:"vigente", label:"Sin fecha", cls:"vigente"};
+  if(d < 0) return {key:"vencida", label:"Vencida hace " + Math.abs(d) + (Math.abs(d)===1?" día":" días"), cls:"vencida"};
+  if(d === 0) return {key:"porvencer", label:"Vence hoy", cls:"porvencer"};
+  if(d <= 7) return {key:"porvencer", label:"Vence en " + d + (d===1?" día":" días"), cls:"porvencer"};
+  return {key:"vigente", label:"Vigente", cls:"vigente"};
+}
+function telWhatsApp(tel){
+  var d = digits(tel);
+  if(d.length === 10) d = "52" + d;
+  return d;
+}
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+}
+function descargarBlob(blob, nombre){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+}
+
+/* ============ Confirmación en página (sin alert/confirm) ============ */
+var confirmCallback = null;
+function cerrarConfirmacion(){ $("confirmDialog").classList.add("hidden"); }
+function pedirConfirmacion(titulo, texto, cb){
+  $("confirmTitle").textContent = titulo;
+  $("confirmText").textContent = texto;
+  confirmCallback = cb;
+  $("confirmDialog").classList.remove("hidden");
+  $("confirmNo").focus();
+}
+$("confirmNo").addEventListener("click", function(){ cerrarConfirmacion(); confirmCallback = null; });
+$("confirmYes").addEventListener("click", function(){
+  var cb = confirmCallback; confirmCallback = null;
+  cerrarConfirmacion();
+  if(cb) cb();
+});
+$("confirmDialog").addEventListener("click", function(ev){
+  if(ev.target === this){ cerrarConfirmacion(); confirmCallback = null; }
+});
+
+/* ============ IndexedDB: almacén permanente de PDF ============ */
+var IDB_NAME = "archivo-digital-seguros";
+var IDB_STORE = "pdfs";
+function idbOpen(){
+  return new Promise(function(resolve, reject){
+    var req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = function(){
+      if(!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+function idbPut(key, blob){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(blob, key);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+function idbGet(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key);
+      req.onsuccess = function(){ resolve(req.result || null); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  });
+}
+function idbDelete(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ reject(tx.error); };
+    });
+  });
+}
+if(navigator.storage && navigator.storage.persist){
+  navigator.storage.persist().catch(function(){});
+}
+
+/* ============ Firebase / Firestore ============ */
+function setConn(status, text){
+  var box = $("connStatus");
+  box.className = "conn" + (status ? " " + status : "");
+  $("connText").textContent = text;
+}
+function initFirebase(){
+  if(typeof firebase === "undefined"){
+    setConn("err", "No se pudo cargar Firebase. Revisa tu conexión a internet y recarga la página.");
+    return;
+  }
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    state.db = firebase.firestore();
+  }catch(e){
+    setConn("err", "Error al iniciar Firebase: " + e.message);
+    return;
+  }
+  state.db.collection(COLLECTION).onSnapshot(function(snap){
+    state.connected = true;
+    setConn("ok", "Conectado a Firebase · los registros se cargan desde Firestore");
+    var list = [];
+    snap.forEach(function(doc){
+      var d = doc.data() || {};
+      list.push({
+        id: doc.id,
+        nombre: d.nombre || "",
+        telefono: d.telefono || "",
+        polizas: Array.isArray(d.polizas) ? d.polizas : []
+      });
+    });
+    list.sort(function(a,b){ return norm(a.nombre).localeCompare(norm(b.nombre)); });
+    state.clients = list;
+    render();
+  }, function(err){
+    state.connected = false;
+    setConn("err", "Sin conexión con Firestore (" + (err.code || err.message) + "). Revisa tu internet; los cambios no se guardarán hasta reconectar.");
+  });
+}
+function guardarClienteEnFirestore(cliente){
+  return state.db.collection(COLLECTION).doc(cliente.id).set({
+    nombre: cliente.nombre,
+    telefono: cliente.telefono,
+    polizas: cliente.polizas,
+    actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+  }, {merge:true});
+}
+
+/* ============ Render ============ */
+function clientePorId(id){
+  for(var i=0;i<state.clients.length;i++) if(state.clients[i].id === id) return state.clients[i];
+  return null;
+}
+function polizaCoincide(pol){
+  if(state.filtroAseguradora !== "todas" && pol.aseguradora !== state.filtroAseguradora) return false;
+  if(state.filtroVigencia !== "todas" && estadoPoliza(pol).key !== state.filtroVigencia) return false;
+  return true;
+}
+function clienteCoincideBusqueda(c){
+  if(!state.search) return true;
+  var q = norm(state.search), qd = digits(state.search);
+  if(norm(c.nombre).indexOf(q) >= 0) return true;
+  if(qd && digits(c.telefono).indexOf(qd) >= 0) return true;
+  for(var i=0;i<c.polizas.length;i++){
+    var p = c.polizas[i];
+    if(norm(p.unidad).indexOf(q) >= 0) return true;
+    if(norm(p.placas).indexOf(q) >= 0) return true;
+    if(norm(p.economico).indexOf(q) >= 0) return true;
+    if(norm(p.numeroPoliza).indexOf(q) >= 0) return true;
+    if(norm(p.aseguradora).indexOf(q) >= 0) return true;
+  }
+  return false;
+}
+function clientesVisibles(){
+  var hayFiltros = state.filtroVigencia !== "todas" || state.filtroAseguradora !== "todas";
+  return state.clients.filter(function(c){
+    if(!clienteCoincideBusqueda(c)) return false;
+    if(!hayFiltros) return true;
+    if(c.polizas.length === 0) return false;
+    return c.polizas.some(polizaCoincide);
+  });
+}
+
+function render(){
+  renderStats();
+  renderAlerts();
+  renderAseguradoraFilter();
+  renderClients();
+}
+function renderStats(){
+  var totalPol = 0, porVencer = 0, vencidas = 0;
+  state.clients.forEach(function(c){
+    c.polizas.forEach(function(p){
+      totalPol++;
+      var e = estadoPoliza(p).key;
+      if(e === "porvencer") porVencer++;
+      if(e === "vencida") vencidas++;
+    });
+  });
+  $("stClientes").textContent = state.clients.length;
+  $("stPolizas").textContent = totalPol;
+  $("stPorVencer").textContent = porVencer;
+  $("stVencidas").textContent = vencidas;
+}
+function renderAlerts(){
+  var items = [];
+  state.clients.forEach(function(c){
+    c.polizas.forEach(function(p){
+      var d = diasParaVencer(p);
+      if(d !== null && d <= 7) items.push({cliente:c, poliza:p, dias:d});
+    });
+  });
+  items.sort(function(a,b){ return a.dias - b.dias; });
+  var card = $("alertsCard");
+  if(items.length === 0){ card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  $("alertsList").innerHTML = items.map(function(it){
+    var e = estadoPoliza(it.poliza);
+    var vencida = it.dias < 0;
+    return '<div class="alert-item' + (vencida ? " expired" : "") + '">' +
+      "<b>" + esc(it.cliente.nombre) + "</b> · " + esc(it.poliza.unidad || "Unidad") +
+      (it.poliza.placas ? " · Placas " + esc(it.poliza.placas) : "") +
+      (it.poliza.economico ? " · Econ. " + esc(it.poliza.economico) : "") +
+      ' <span class="badge ' + e.cls + '">' + esc(e.label) + "</span>" +
+      '<div class="meta">' + esc(it.poliza.aseguradora || "") +
+      (it.poliza.numeroPoliza ? " · Póliza " + esc(it.poliza.numeroPoliza) : "") +
+      " · Vence el " + fechaLarga(it.poliza.vencimiento) + "</div>" +
+      '<div class="row">' +
+        '<button class="btn wa small" type="button" data-action="wa-aviso" data-client="' + esc(it.cliente.id) + '" data-pol="' + esc(it.poliza.id) + '">Avisar por WhatsApp</button>' +
+        '<button class="btn secondary small" type="button" data-action="wa-poliza" data-client="' + esc(it.cliente.id) + '" data-pol="' + esc(it.poliza.id) + '">Mandar póliza por WhatsApp</button>' +
+      "</div></div>";
+  }).join("");
+}
+function renderAseguradoraFilter(){
+  var sel = $("fAseguradora");
+  var actual = state.filtroAseguradora;
+  var set = {};
+  state.clients.forEach(function(c){ c.polizas.forEach(function(p){ if(p.aseguradora) set[p.aseguradora] = true; }); });
+  var names = Object.keys(set).sort();
+  sel.innerHTML = '<option value="todas">Todas</option>' + names.map(function(n){
+    return '<option value="' + esc(n) + '"' + (n === actual ? " selected" : "") + ">" + esc(n) + "</option>";
+  }).join("");
+  if(actual !== "todas" && !set[actual]) state.filtroAseguradora = "todas";
+}
+
+function renderClients(){
+  var visibles = clientesVisibles();
+  var list = $("clientsList");
+  $("emptyList").classList.toggle("hidden", state.clients.length !== 0);
+  $("emptySearch").classList.toggle("hidden", !(state.clients.length > 0 && visibles.length === 0));
+
+  list.innerHTML = visibles.map(function(c){
+    var esSel = state.selectedClientId === c.id;
+    var polizasFiltradas = c.polizas.filter(polizaCoincide);
+    var html = '<article class="client' + (esSel ? " selected" : "") + '" id="client-' + esc(c.id) + '">' +
+      '<div class="client-head"><span class="name">' + esc(c.nombre) + '</span>' +
+      '<span class="tel">Tel. ' + esc(c.telefono || "—") + "</span></div>" +
+      '<div class="units-count">' + c.polizas.length + (c.polizas.length === 1 ? " unidad registrada" : " unidades registradas") + "</div>" +
+      '<div class="row">' +
+        '<button class="btn small" type="button" data-action="consultar" data-client="' + esc(c.id) + '">' + (esSel ? "Consultando" : "Consultar unidades") + "</button>" +
+        '<button class="btn secondary small" type="button" data-action="agregar" data-client="' + esc(c.id) + '">Agregar unidad</button>' +
+        '<button class="btn danger small" type="button" data-action="borrar-cliente" data-client="' + esc(c.id) + '">Eliminar cliente</button>' +
+      "</div>";
+
+    if(esSel){
+      html += renderDetalle(c, polizasFiltradas);
+    }
+    html += "</article>";
+    return html;
+  }).join("");
+}
+
+function renderDetalle(c, polizas){
+  if(c.polizas.length === 0){
+    return '<div class="detail"><b>Este cliente aún no tiene unidades.</b>' +
+      '<p class="note">Toca “Agregar unidad” para capturar su primera póliza.</p></div>';
+  }
+  var lista = polizas.length ? polizas : c.polizas;
+  if(!lista.some(function(p){ return p.id === state.selectedPolicyId; })) state.selectedPolicyId = lista[0].id;
+  var sel = null;
+  lista.forEach(function(p){ if(p.id === state.selectedPolicyId) sel = p; });
+  if(!sel) sel = lista[0];
+
+  var chips = c.polizas.map(function(p){
+    var e = estadoPoliza(p);
+    return '<button type="button" class="unit-chip' + (p.id === sel.id ? " active" : "") + '" data-action="unidad" data-client="' + esc(c.id) + '" data-pol="' + esc(p.id) + '">' +
+      '<span class="u-name">' + esc(p.unidad || "Unidad") + "</span>" +
+      '<span class="u-meta">' + esc(p.aseguradora || "") +
+      (p.placas ? " · " + esc(p.placas) : "") + (p.economico ? " · Econ. " + esc(p.economico) : "") + "</span>" +
+      '<span class="badge ' + e.cls + '">' + esc(e.label) + "</span>" +
+      (p.pdfId ? '<span class="badge pdfok">PDF guardado</span>' : '<span class="badge nopdf">Sin PDF</span>') +
+      "</button>";
+  }).join("");
+
+  var e2 = estadoPoliza(sel);
+  var pdfBtns = sel.pdfId ?
+    '<button class="btn secondary small" type="button" data-action="ver-pdf" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Ver PDF</button>' +
+    '<button class="btn small" type="button" data-action="descargar-pdf" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Descargar póliza (PDF)</button>'
+    : '<span class="note">Esta póliza no tiene PDF guardado en este navegador.</span>';
+
+  return '<div class="detail">' +
+    '<label for="unitSelect-' + esc(c.id) + '">Selector de unidad</label>' +
+    '<select id="unitSelect-' + esc(c.id) + '" data-unitselect="' + esc(c.id) + '">' +
+      lista.map(function(p){
+        return '<option value="' + esc(p.id) + '"' + (p.id === sel.id ? " selected" : "") + ">" +
+          esc(p.unidad || "Unidad") + (p.placas ? " · " + esc(p.placas) : "") + (p.economico ? " · Econ. " + esc(p.economico) : "") + "</option>";
+      }).join("") +
+    "</select>" +
+    '<div class="unit-list">' + chips + "</div>" +
+    "<dl>" +
+      "<div><dt>Unidad / auto</dt><dd>" + esc(sel.unidad || "—") + "</dd></div>" +
+      "<div><dt>Aseguradora</dt><dd>" + esc(sel.aseguradora || "—") + "</dd></div>" +
+      "<div><dt>Placas</dt><dd>" + esc(sel.placas || "—") + "</dd></div>" +
+      "<div><dt>No. económico</dt><dd>" + esc(sel.economico || "—") + "</dd></div>" +
+      "<div><dt>Número de póliza</dt><dd>" + esc(sel.numeroPoliza || "—") + "</dd></div>" +
+      "<div><dt>Estado</dt><dd><span class=\"badge " + e2.cls + "\">" + esc(e2.label) + "</span></dd></div>" +
+      "<div><dt>Inicio de vigencia</dt><dd>" + fechaLarga(sel.inicio) + "</dd></div>" +
+      "<div><dt>Vencimiento</dt><dd>" + fechaLarga(sel.vencimiento) + "</dd></div>" +
+    "</dl>" +
+    '<div class="row">' + pdfBtns +
+      '<button class="btn wa small" type="button" data-action="wa-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Mandar póliza por WhatsApp</button>' +
+      '<button class="btn danger small" type="button" data-action="borrar-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Eliminar esta póliza</button>' +
+    "</div>" +
+    '<p class="note">“Mandar póliza por WhatsApp” abre el chat con el mensaje listo; adjunta en el chat el PDF que descargues con el botón de descarga.</p>' +
+    "</div>";
+}
+
+/* ============ Acciones sobre PDF ============ */
+function buscarPoliza(clientId, polId){
+  var c = clientePorId(clientId);
+  if(!c) return {cliente:null, poliza:null};
+  var p = null;
+  c.polizas.forEach(function(x){ if(x.id === polId) p = x; });
+  return {cliente:c, poliza:p};
+}
+function verPdf(clientId, polId){
+  var r = buscarPoliza(clientId, polId);
+  if(!r.poliza || !r.poliza.pdfId){ toast("Esta póliza no tiene PDF guardado."); return; }
+  idbGet(r.poliza.pdfId).then(function(blob){
+    if(!blob){ toast("El PDF no está en este navegador. Se guardó en el navegador donde se capturó la póliza."); return; }
+    var url = URL.createObjectURL(blob);
+    var w = window.open(url, "_blank");
+    if(!w){
+      var a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  }).catch(function(){ toast("No se pudo abrir el PDF."); });
+}
+function descargarPdf(clientId, polId){
+  var r = buscarPoliza(clientId, polId);
+  if(!r.poliza || !r.poliza.pdfId){ toast("Esta póliza no tiene PDF guardado."); return; }
+  idbGet(r.poliza.pdfId).then(function(blob){
+    if(!blob){ toast("El PDF no está en este navegador. Se guardó en el navegador donde se capturó la póliza."); return; }
+    descargarBlob(blob, r.poliza.pdfName || ("poliza-" + (r.poliza.numeroPoliza || "archivo") + ".pdf"));
+    toast("Descargando la póliza en PDF…");
+  }).catch(function(){ toast("No se pudo descargar el PDF."); });
+}
+
+/* ============ WhatsApp ============ */
+function abrirWhatsApp(cliente, texto){
+  var tel = telWhatsApp(cliente.telefono);
+  if(!tel){ toast("Este cliente no tiene teléfono registrado."); return; }
+  window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(texto), "_blank");
+}
+function waAviso(clientId, polId){
+  var r = buscarPoliza(clientId, polId);
+  if(!r.cliente || !r.poliza) return;
+  var p = r.poliza, d = diasParaVencer(p);
+  var cuando = d === null ? "" : (d < 0 ? "venció el " + fechaLarga(p.vencimiento) : (d === 0 ? "vence hoy, " + fechaLarga(p.vencimiento) : "vence el " + fechaLarga(p.vencimiento) + " (en " + d + (d===1?" día":" días") + ")"));
+  var msg = "Hola " + r.cliente.nombre + ", te recuerdo que la póliza de tu " + (p.unidad || "unidad") +
+    (p.placas ? " placas " + p.placas : "") + (p.economico ? ", económico " + p.economico : "") +
+    " con " + (p.aseguradora || "la aseguradora") + (p.numeroPoliza ? " (póliza " + p.numeroPoliza + ")" : "") +
+    " " + cuando + ". Conviene renovarla a tiempo para que no te quedes sin cobertura. Quedo a tus órdenes.";
+  abrirWhatsApp(r.cliente, msg);
+}
+function waPoliza(clientId, polId){
+  var r = buscarPoliza(clientId, polId);
+  if(!r.cliente || !r.poliza) return;
+  var p = r.poliza;
+  var msg = "Hola " + r.cliente.nombre + ", te comparto la póliza de tu " + (p.unidad || "unidad") +
+    (p.placas ? " placas " + p.placas : "") + (p.economico ? ", económico " + p.economico : "") +
+    " con " + (p.aseguradora || "la aseguradora") + (p.numeroPoliza ? ", número de póliza " + p.numeroPoliza : "") +
+    ", vigente del " + fechaLarga(p.inicio) + " al " + fechaLarga(p.vencimiento) + ". Te adjunto el PDF en este chat.";
+  abrirWhatsApp(r.cliente, msg);
+}
+
+/* ============ Limpiar pantalla ============ */
+function limpiarPantalla(){
+  state.search = "";
+  $("searchInput").value = "";
+  state.selectedClientId = null;
+  state.selectedPolicyId = null;
+  state.addingToClientId = null;
+  state.pendingPdfFile = null;
+  $("clientForm").reset();
+  $("policyForm").reset();
+  $("pdfReadBadge").classList.remove("show");
+  $("policyCard").classList.add("hidden");
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+  setTimeout(function(){ $("cNombre").focus(); }, 250);
+}
+
+/* ============ Formularios ============ */
+$("clientForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(!state.db){ toast("Aún no hay conexión con Firebase. Espera a que diga “Conectado”."); return; }
+  var nombre = $("cNombre").value.trim();
+  var telefono = $("cTelefono").value.trim();
+  if(!nombre || !telefono){ toast("Escribe el nombre y el teléfono del cliente."); return; }
+  var telD = digits(telefono);
+  var existente = null;
+  state.clients.forEach(function(c){
+    if(digits(c.telefono) === telD || norm(c.nombre) === norm(nombre)) existente = c;
+  });
+  if(existente){
+    toast("Ese cliente ya está registrado. Se abrió su ficha para agregarle la unidad.");
+    abrirFormularioPoliza(existente.id);
+    return;
+  }
+  var btn = $("saveClientBtn");
+  btn.disabled = true;
+  var nuevo = { id: uid("cli"), nombre: nombre, telefono: telefono, polizas: [] };
+  state.db.collection(COLLECTION).doc(nuevo.id).set({
+    nombre: nuevo.nombre,
+    telefono: nuevo.telefono,
+    polizas: [],
+    creadoEn: firebase.firestore.FieldValue.serverTimestamp(),
+    actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    btn.disabled = false;
+    $("clientForm").reset();
+    toast("Cliente guardado en Firebase. Ahora captura su unidad y póliza.");
+    abrirFormularioPoliza(nuevo.id);
+  }).catch(function(e){
+    btn.disabled = false;
+    toast("No se pudo guardar en Firebase: " + e.message);
+  });
+});
+
+function abrirFormularioPoliza(clientId){
+  var c = clientePorId(clientId);
+  state.addingToClientId = clientId;
+  state.selectedClientId = clientId;
+  $("policyClientName").textContent = c ? c.nombre : "—";
+  $("policyCard").classList.remove("hidden");
+  render();
+  $("policyCard").scrollIntoView({behavior:"smooth", block:"start"});
+  setTimeout(function(){ $("pUnidad").focus(); }, 300);
+}
+$("cancelPolicyBtn").addEventListener("click", function(){
+  state.addingToClientId = null;
+  state.pendingPdfFile = null;
+  $("policyForm").reset();
+  $("pdfReadBadge").classList.remove("show");
+  $("policyCard").classList.add("hidden");
+});
+
+$("pPdf").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if(!f){ state.pendingPdfFile = null; $("pdfReadBadge").classList.remove("show"); return; }
+  var esPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  if(!esPdf){ toast("Ese archivo no es un PDF. Elige el PDF de la póliza."); this.value = ""; return; }
+  state.pendingPdfFile = f;
+  $("pdfReadName").textContent = f.name + " (" + Math.max(1, Math.round(f.size/1024)) + " KB)";
+  $("pdfReadBadge").classList.add("show");
+});
+
+$("policyForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(!state.db){ toast("Aún no hay conexión con Firebase."); return; }
+  var c = clientePorId(state.addingToClientId);
+  if(!c){ toast("Primero registra o elige un cliente."); return; }
+  var unidad = $("pUnidad").value.trim();
+  var aseguradora = $("pAseguradora").value;
+  var inicio = $("pInicio").value;
+  var vencimiento = $("pVencimiento").value;
+  if(!unidad || !aseguradora || !inicio || !vencimiento){ toast("Completa la unidad, la aseguradora y las fechas."); return; }
+  if(vencimiento < inicio){ toast("El vencimiento no puede ser antes del inicio de vigencia."); return; }
+
+  var btn = $("savePolicyBtn");
+  btn.disabled = true;
+
+  var poliza = {
+    id: uid("pol"),
+    unidad: unidad,
+    placas: $("pPlacas").value.trim().toUpperCase(),
+    economico: $("pEconomico").value.trim(),
+    aseguradora: aseguradora,
+    numeroPoliza: $("pNumero").value.trim(),
+    inicio: inicio,
+    vencimiento: vencimiento,
+    pdfId: "",
+    pdfName: ""
+  };
+
+  var guardarDatos = function(){
+    var nuevas = c.polizas.concat([poliza]);
+    guardarClienteEnFirestore({id:c.id, nombre:c.nombre, telefono:c.telefono, polizas:nuevas}).then(function(){
+      btn.disabled = false;
+      limpiarPantalla();
+      toast("Póliza guardada en Firebase. Pantalla limpia para capturar otro cliente.");
+    }).catch(function(e){
+      btn.disabled = false;
+      toast("No se pudo guardar la póliza en Firebase: " + e.message);
+    });
+  };
+
+  if(state.pendingPdfFile){
+    poliza.pdfId = uid("pdf");
+    poliza.pdfName = state.pendingPdfFile.name;
+    idbPut(poliza.pdfId, state.pendingPdfFile).then(guardarDatos).catch(function(){
+      btn.disabled = false;
+      toast("No se pudo guardar el PDF en este navegador. La póliza no se guardó; inténtalo de nuevo.");
+    });
+  }else{
+    guardarDatos();
+  }
+});
+
+/* ============ Búsqueda y filtros ============ */
+function aplicarBusqueda(){
+  state.search = $("searchInput").value.trim();
+  render();
+  if(state.search){
+    var visibles = clientesVisibles();
+    if(visibles.length > 0){
+      var primero = visibles[0];
+      state.selectedClientId = primero.id;
+      state.selectedPolicyId = primero.polizas.length ? primero.polizas[0].id : null;
+      render();
+      var el = $("client-" + primero.id);
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+      toast(visibles.length === 1 ? "Cliente encontrado: se muestran todas sus unidades." : visibles.length + " clientes coinciden con la búsqueda.");
+    }else{
+      toast("Ningún cliente coincide con esa búsqueda.");
+    }
+  }
+}
+$("searchBtn").addEventListener("click", aplicarBusqueda);
+$("searchInput").addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); aplicarBusqueda(); } });
+$("searchInput").addEventListener("input", function(){
+  state.search = this.value.trim();
+  render();
+});
+$("clearSearchBtn").addEventListener("click", function(){
+  state.search = "";
+  $("searchInput").value = "";
+  state.selectedClientId = null;
+  state.selectedPolicyId = null;
+  render();
+  toast("Búsqueda limpia. Se muestran todos los clientes.");
+});
+$("fVigencia").addEventListener("change", function(){ state.filtroVigencia = this.value; render(); });
+$("fAseguradora").addEventListener("change", function(){ state.filtroAseguradora = this.value; render(); });
+
+/* ============ Delegación de clics en listas ============ */
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("[data-action]");
+  if(!t) return;
+  var action = t.getAttribute("data-action");
+  var clientId = t.getAttribute("data-client");
+  var polId = t.getAttribute("data-pol");
+  if(action === "consultar"){
+    if(state.selectedClientId === clientId){ state.selectedClientId = null; state.selectedPolicyId = null; }
+    else{
+      state.selectedClientId = clientId;
+      var c = clientePorId(clientId);
+      state.selectedPolicyId = c && c.polizas.length ? c.polizas[0].id : null;
+    }
+    render();
+    if(state.selectedClientId){
+      var el = $("client-" + clientId);
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  }
+  else if(action === "agregar"){ abrirFormularioPoliza(clientId); }
+  else if(action === "unidad"){
+    state.selectedClientId = clientId;
+    state.selectedPolicyId = polId;
+    render();
+  }
+  else if(action === "ver-pdf"){ verPdf(clientId, polId); }
+  else if(action === "descargar-pdf"){ descargarPdf(clientId, polId); }
+  else if(action === "wa-aviso"){ waAviso(clientId, polId); }
+  else if(action === "wa-poliza"){ waPoliza(clientId, polId); }
+  else if(action === "borrar-cliente"){
+    var c2 = clientePorId(clientId);
+    if(!c2) return;
+    pedirConfirmacion("Eliminar cliente", "Se eliminará a " + c2.nombre + " con todas sus unidades y referencias de pólizas de Firebase. Los PDF guardados en este navegador también se borrarán. Esta acción no se puede deshacer.", function(){
+      var borrados = c2.polizas.map(function(p){ return p.pdfId ? idbDelete(p.pdfId).catch(function(){}) : Promise.resolve(); });
+      Promise.all(borrados).then(function(){
+        return state.db.collection(COLLECTION).doc(clientId).delete();
+      }).then(function(){
+        if(state.selectedClientId === clientId){ state.selectedClientId = null; state.selectedPolicyId = null; }
+        if(state.addingToClientId === clientId){ state.addingToClientId = null; $("policyCard").classList.add("hidden"); }
+        toast("Cliente eliminado.");
+      }).catch(function(e){ toast("No se pudo eliminar: " + e.message); });
+    });
+  }
+  else if(action === "borrar-poliza"){
+    var r = buscarPoliza(clientId, polId);
+    if(!r.cliente || !r.poliza) return;
+    pedirConfirmacion("Eliminar póliza", "Se eliminará la póliza de la unidad " + (r.poliza.unidad || "") + " de " + r.cliente.nombre + ". Esta acción no se puede deshacer.", function(){
+      var restantes = r.cliente.polizas.filter(function(p){ return p.id !== polId; });
+      var pdfId = r.poliza.pdfId;
+      guardarClienteEnFirestore({id:r.cliente.id, nombre:r.cliente.nombre, telefono:r.cliente.telefono, polizas:restantes}).then(function(){
+        if(pdfId) idbDelete(pdfId).catch(function(){});
+        state.selectedPolicyId = restantes.length ? restantes[0].id : null;
+        toast("Póliza eliminada.");
+      }).catch(function(e){ toast("No se pudo eliminar: " + e.message); });
+    });
+  }
+});
+document.addEventListener("change", function(ev){
+  var sel = ev.target.closest("[data-unitselect]");
+  if(sel){
+    state.selectedClientId = sel.getAttribute("data-unitselect");
+    state.selectedPolicyId = sel.value;
+    render();
+  }
+});
+
+/* ============ Exportación CSV / Respaldo JSON ============ */
+function filasDatos(){
+  var filas = [];
+  state.clients.forEach(function(c){
+    if(c.polizas.length === 0){
+      filas.push([c.nombre, c.telefono, "", "", "", "", "", "", "", "", "No"]);
+    }
+    c.polizas.forEach(function(p){
+      filas.push([c.nombre, c.telefono, p.unidad || "", p.placas || "", p.economico || "", p.aseguradora || "",
+        p.numeroPoliza || "", p.inicio || "", p.vencimiento || "", estadoPoliza(p).label, p.pdfId ? "Sí" : "No"]);
+    });
+  });
+  return filas;
+}
+$("exportCsvBtn").addEventListener("click", function(){
+  if(state.clients.length === 0){ toast("No hay datos para exportar."); return; }
+  var head = ["Cliente","Teléfono","Unidad / Auto","Placas","No. Económico","Aseguradora","Número de póliza","Inicio","Vencimiento","Estado","Tiene PDF"];
+  function celda(v){
+    var s = String(v == null ? "" : v);
+    return '"' + s.replace(/"/g,'""') + '"';
+  }
+  var csv = [head].concat(filasDatos()).map(function(f){ return f.map(celda).join(","); }).join("\r\n");
+  descargarBlob(new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"}), "archivo-digital-de-seguros.csv");
+  toast("Archivo de Excel (CSV) descargado.");
+});
+$("backupBtn").addEventListener("click", function(){
+  if(state.clients.length === 0){ toast("No hay datos para respaldar."); return; }
+  var data = {
+    app: "archivo-digital-de-seguros",
+    version: 1,
+    exportadoEn: new Date().toISOString(),
+    clientes: state.clients.map(function(c){
+      return { id:c.id, nombre:c.nombre, telefono:c.telefono, polizas:c.polizas };
+    })
+  };
+  descargarBlob(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"}), "respaldo-archivo-de-seguros.json");
+  toast("Respaldo JSON descargado. Los PDF no viajan en el respaldo: quedan en este navegador.");
+});
+$("restoreBtn").addEventListener("click", function(){ $("restoreFile").click(); });
+$("restoreFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  this.value = "";
+  if(!f) return;
+  if(!state.db){ toast("Aún no hay conexión con Firebase."); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      var lista = Array.isArray(data) ? data : data.clientes;
+      if(!Array.isArray(lista)) throw new Error("formato");
+      var promesas = lista.map(function(c){
+        var id = c.id || uid("cli");
+        return state.db.collection(COLLECTION).doc(id).set({
+          nombre: c.nombre || "",
+          telefono: c.telefono || "",
+          polizas: Array.isArray(c.polizas) ? c.polizas : [],
+          actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+        }, {merge:true});
+      });
+      Promise.all(promesas).then(function(){
+        toast("Respaldo restaurado en Firebase: " + lista.length + " clientes.");
+      }).catch(function(e){ toast("No se pudo restaurar todo: " + e.message); });
+    }catch(e){
+      toast("Ese archivo no es un respaldo válido del Archivo digital de seguros.");
+    }
+  };
+  reader.readAsText(f);
+});
+
+/* ============ Arranque ============ */
+render();
+initFirebase();
+})();
+</script>
+
+<script>
+/* ============ App instalable (PWA) ============ */
+(function(){
+"use strict";
+var installPromptEvent = null;
+var installBtn = document.getElementById("installBtn");
+var installedNote = document.getElementById("installedNote");
+var installSteps = document.getElementById("installSteps");
+
+function esInstalada(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+}
+function marcarInstalada(){
+  if(installBtn) installBtn.classList.add("hidden");
+  if(installSteps) installSteps.classList.add("hidden");
+  if(installedNote) installedNote.classList.add("show");
+}
+if(esInstalada()) marcarInstalada();
+
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  installPromptEvent = e;
+  if(installBtn && !esInstalada()) installBtn.textContent = "Instalar ahora";
+});
+window.addEventListener("appinstalled", function(){
+  installPromptEvent = null;
+  marcarInstalada();
+});
+
+if(installBtn){
+  installBtn.addEventListener("click", function(){
+    if(installPromptEvent){
+      var ev = installPromptEvent;
+      installPromptEvent = null;
+      var lanzarAviso = ev.prompt;
+      lanzarAviso.call(ev);
+      ev.userChoice.then(function(choice){
+        if(choice && choice.outcome === "accepted") marcarInstalada();
+      }).catch(function(){});
+    }else if(installSteps){
+      installSteps.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+  });
+}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){
+      return navigator.serviceWorker.register("assets/sw.js");
+    }).catch(function(){ /* sin service worker la página funciona igual */ });
+  });
+}
+})();
+</script>
+</body>
+</html>
