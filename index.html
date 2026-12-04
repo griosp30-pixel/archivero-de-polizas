@@ -254,38 +254,6 @@
     <div class="stat bad"><b id="stVencidas">0</b><span>Vencidas</span></div>
   </div>
 
-  <section class="card install-card" id="installCard">
-    <div class="install-head">
-      <img src="assets/icon-192.png" alt="" width="56" height="56" />
-      <div>
-        <h2>Instala la app en tu celular</h2>
-        <p>Queda con su propio ícono en tu pantalla de inicio y se abre a pantalla completa, como cualquier aplicación. Son los mismos datos de Firebase, nada cambia.</p>
-      </div>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn" id="installBtn" type="button">Instalar ahora</button>
-    </div>
-    <p class="installed-note" id="installedNote">Ya estás usando la versión instalada. Ábrela desde el ícono «Seguros» de tu pantalla de inicio.</p>
-    <div class="install-steps" id="installSteps">
-      <div class="plat">
-        <b>Android (Chrome)</b>
-        <ol>
-          <li>Toca el botón <b>Instalar ahora</b> de arriba, o abre el menú <b>⋮</b> del navegador.</li>
-          <li>Elige <b>«Instalar app»</b> o <b>«Agregar a pantalla principal»</b>.</li>
-          <li>Confirma con <b>Instalar</b>. El ícono «Seguros» aparece en tu pantalla.</li>
-        </ol>
-      </div>
-      <div class="plat">
-        <b>iPhone (Safari)</b>
-        <ol>
-          <li>Toca el botón de <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li>
-          <li>Elige <b>«Agregar a inicio»</b>.</li>
-          <li>Toca <b>Agregar</b>. El ícono «Seguros» aparece en tu pantalla de inicio.</li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
   <section class="card hidden" id="alertsCard">
     <h2>Vencimientos próximos</h2>
     <p class="hint">Pólizas que vencen en los próximos 7 días o que ya vencieron. Avísale al cliente por WhatsApp desde aquí.</p>
@@ -387,7 +355,7 @@
     </form>
   </section>
 
-  <section class="card">
+  <section class="card hidden" id="clientsCard">
     <h2>Clientes y sus unidades</h2>
     <div class="grid" style="margin-bottom:4px">
       <div>
@@ -466,6 +434,7 @@ var state = {
   search: "",
   filtroVigencia: "todas",
   filtroAseguradora: "todas",
+  mostrarClientes: false,
   db: null,
   connected: false
 };
@@ -745,6 +714,15 @@ function renderAseguradoraFilter(){
 }
 
 function renderClients(){
+  var card = $("clientsCard");
+  if(card){
+    if(!state.mostrarClientes){
+      card.classList.add("hidden");
+      return;
+    }else{
+      card.classList.remove("hidden");
+    }
+  }
   var visibles = clientesVisibles();
   var list = $("clientsList");
   $("emptyList").classList.toggle("hidden", state.clients.length !== 0);
@@ -890,6 +868,7 @@ function waPoliza(clientId, polId){
 /* ============ Limpiar pantalla ============ */
 function limpiarPantalla(){
   state.search = "";
+  state.mostrarClientes = false;
   $("searchInput").value = "";
   state.selectedClientId = null;
   state.selectedPolicyId = null;
@@ -1024,6 +1003,7 @@ $("policyForm").addEventListener("submit", function(ev){
 /* ============ Búsqueda y filtros ============ */
 function aplicarBusqueda(){
   state.search = $("searchInput").value.trim();
+  state.mostrarClientes = true;
   render();
   if(state.search){
     var visibles = clientesVisibles();
@@ -1044,15 +1024,17 @@ $("searchBtn").addEventListener("click", aplicarBusqueda);
 $("searchInput").addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); aplicarBusqueda(); } });
 $("searchInput").addEventListener("input", function(){
   state.search = this.value.trim();
+  state.mostrarClientes = state.search.length > 0;
   render();
 });
 $("clearSearchBtn").addEventListener("click", function(){
   state.search = "";
+  state.mostrarClientes = false;
   $("searchInput").value = "";
   state.selectedClientId = null;
   state.selectedPolicyId = null;
   render();
-  toast("Búsqueda limpia. Se muestran todos los clientes.");
+  toast("Búsqueda limpia.");
 });
 $("fVigencia").addEventListener("change", function(){ state.filtroVigencia = this.value; render(); });
 $("fAseguradora").addEventListener("change", function(){ state.filtroAseguradora = this.value; render(); });
