@@ -408,6 +408,19 @@
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="shareFallbackDialog" role="alertdialog" aria-modal="true" aria-labelledby="shareFallbackTitle">
+  <div class="modal-box">
+    <h3 id="shareFallbackTitle">El PDF no se adjuntó solo</h3>
+    <p id="shareFallbackText"></p>
+    <div style="display:grid;gap:10px">
+      <button class="btn" id="shareFallbackDownload" type="button">1. Descargar el PDF de la póliza</button>
+      <button class="btn wa" id="shareFallbackWhatsApp" type="button">2. Abrir WhatsApp con el mensaje</button>
+      <button class="btn secondary" id="shareFallbackClose" type="button">Cerrar</button>
+    </div>
+    <p class="note" style="margin-top:14px">Ya en el chat de WhatsApp, toca el clip de adjuntar y elige el PDF que acabas de descargar. Así el cliente recibe el texto y el archivo juntos.</p>
+  </div>
+</div>
+
 <!-- Firebase SDK (build clásico / compat) desde CDN -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -806,7 +819,7 @@ function renderDetalle(c, polizas){
       '<button class="btn wa small" type="button" data-action="wa-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Mandar póliza por WhatsApp</button>' +
       '<button class="btn danger small" type="button" data-action="borrar-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Eliminar esta póliza</button>' +
     "</div>" +
-    '<p class="note">“Mandar póliza por WhatsApp” abre el chat con el mensaje listo; adjunta en el chat el PDF que descargues con el botón de descarga.</p>' +
+    '<p class="note">“Mandar póliza por WhatsApp” intenta compartir el PDF guardado junto con el mensaje: se abre el menú de compartir del celular, elige WhatsApp y luego el chat de este cliente. Si tu navegador no permite adjuntar el archivo desde aquí, la página te avisará para que descargues el PDF y lo adjuntes a mano en el chat.</p>' +
     "</div>";
 }
 
@@ -860,6 +873,31 @@ function waAviso(clientId, polId){
     " " + cuando + ". Conviene renovarla a tiempo para que no te quedes sin cobertura. Quedo a tus órdenes.";
   abrirWhatsApp(r.cliente, msg);
 }
+/* ---- Compartir póliza con PDF (Web Share API con archivos) ---- */
+var shareFallbackCtx = null;
+function cerrarRespaldoCompartir(){ $("shareFallbackDialog").classList.add("hidden"); }
+function mostrarRespaldoCompartir(cliente, poliza, msg, motivo){
+  shareFallbackCtx = { cliente: cliente, poliza: poliza, msg: msg };
+  var texto = motivo + " Para enviar la póliza completa hazlo en dos pasos: primero descarga el PDF con el botón 1 y después abre WhatsApp con el botón 2; ya en el chat, adjunta el archivo descargado con el clip de WhatsApp. Si solo abres WhatsApp, al cliente le llegará únicamente el texto, sin el PDF.";
+  $("shareFallbackText").textContent = texto;
+  $("shareFallbackDialog").classList.remove("hidden");
+  $("shareFallbackDownload").focus();
+}
+$("shareFallbackClose").addEventListener("click", function(){ cerrarRespaldoCompartir(); shareFallbackCtx = null; });
+$("shareFallbackDialog").addEventListener("click", function(ev){
+  if(ev.target === this){ cerrarRespaldoCompartir(); shareFallbackCtx = null; }
+});
+$("shareFallbackDownload").addEventListener("click", function(){
+  if(!shareFallbackCtx) return;
+  descargarPdf(shareFallbackCtx.cliente.id, shareFallbackCtx.poliza.id);
+});
+$("shareFallbackWhatsApp").addEventListener("click", function(){
+  if(!shareFallbackCtx) return;
+  var ctx = shareFallbackCtx;
+  cerrarRespaldoCompartir();
+  shareFallbackCtx = null;
+  abrirWhatsApp(ctx.cliente, ctx.msg);
+});
 function waPoliza(clientId, polId){
   var r = buscarPoliza(clientId, polId);
   if(!r.cliente || !r.poliza) return;
@@ -868,7 +906,45 @@ function waPoliza(clientId, polId){
     (p.placas ? " placas " + p.placas : "") + (p.economico ? ", económico " + p.economico : "") +
     " con " + (p.aseguradora || "la aseguradora") + (p.numeroPoliza ? ", número de póliza " + p.numeroPoliza : "") +
     ", vigente del " + fechaLarga(p.inicio) + " al " + fechaLarga(p.vencimiento) + ". Te adjunto el PDF en este chat.";
-  abrirWhatsApp(r.cliente, msg);
+
+  /* Sin PDF guardado: solo se puede mandar el texto */
+  if(!p.pdfId){
+    toast("Esta póliza no tiene PDF guardado, así que solo se enviará el texto por WhatsApp.");
+    abrirWhatsApp(r.cliente, msg);
+    return;
+  }
+
+  toast("Buscando el PDF guardado para compartirlo…");
+  idbGet(p.pdfId).then(function(blob){
+    if(!blob){
+      mostrarRespaldoCompartir(r.cliente, p, msg, "El PDF de esta póliza no está en este navegador: se guardó en el navegador donde se capturó la póliza, por lo que aquí no se puede adjuntar automáticamente.");
+      return;
+    }
+    var nombreArchivo = p.pdfName || ("poliza-" + (p.numeroPoliza || "archivo") + ".pdf");
+    var archivo = null;
+    try{
+      archivo = new File([blob], nombreArchivo, { type: blob.type || "application/pdf" });
+    }catch(e){
+      archivo = null;
+    }
+    var puedeCompartirArchivo = !!(archivo && navigator.share && navigator.canShare && navigator.canShare({ files: [archivo] }));
+    if(puedeCompartirArchivo){
+      navigator.share({
+        files: [archivo],
+        text: msg,
+        title: "Póliza " + (p.numeroPoliza || p.unidad || "")
+      }).then(function(){
+        toast("Elige WhatsApp y el chat de " + r.cliente.nombre + " para enviar el PDF con el mensaje.");
+      }).catch(function(err){
+        if(err && err.name === "AbortError") return; /* el usuario cerró el menú de compartir */
+        mostrarRespaldoCompartir(r.cliente, p, msg, "Tu navegador no permitió compartir el PDF directamente.");
+      });
+    }else{
+      mostrarRespaldoCompartir(r.cliente, p, msg, "Tu navegador no permite adjuntar el PDF automáticamente desde esta página (no admite compartir archivos).");
+    }
+  }).catch(function(){
+    mostrarRespaldoCompartir(r.cliente, p, msg, "No se pudo leer el PDF guardado en este navegador.");
+  });
 }
 
 /* ============ Limpiar pantalla ============ */
