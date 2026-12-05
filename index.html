@@ -270,9 +270,9 @@
     </div>
   </section>
 
-  <section class="card">
-    <h2><span class="step">2</span>Registrar cliente nuevo</h2>
-    <p class="hint">El cliente se registra una sola vez. Después le agregas cada unidad con su póliza, una por una.</p>
+  <section class="card" id="clientCard">
+    <h2><span class="step">2</span><span id="clientCardTitle">Registrar cliente nuevo</span></h2>
+    <p class="hint" id="clientFormHint">El cliente se registra una sola vez. Después le agregas cada unidad con su póliza, una por una.</p>
     <form id="clientForm">
       <div class="grid">
         <div>
@@ -286,12 +286,13 @@
       </div>
       <div class="row" style="margin-top:14px">
         <button class="btn" id="saveClientBtn" type="submit">Guardar cliente y agregar su unidad</button>
+        <button class="btn secondary hidden" id="cancelClientEditBtn" type="button">Cancelar corrección</button>
       </div>
     </form>
   </section>
 
   <section class="card hidden" id="policyCard">
-    <h2><span class="step">3</span>Agregar unidad y póliza</h2>
+    <h2><span class="step">3</span><span id="policyCardTitle">Agregar unidad y póliza</span></h2>
     <p class="hint">Cliente: <b id="policyClientName">—</b>. Cada póliza va ligada a su unidad (el auto al que corresponde).</p>
     <form id="policyForm">
       <div class="grid">
@@ -342,6 +343,7 @@
       <div style="margin-top:14px">
         <label>PDF de la póliza</label>
         <div class="filebox">
+          <p class="note hidden" id="currentPdfNote" style="margin:0 0 8px"></p>
           <input type="file" id="pPdf" accept="application/pdf,.pdf" />
           <div class="pdf-read" id="pdfReadBadge">PDF LEÍDO: <span id="pdfReadName"></span></div>
           <p class="note" style="margin:8px 0 0">El PDF se guarda en el almacenamiento permanente de esta página en este navegador. En Firestore solo se guarda su referencia.</p>
@@ -430,6 +432,8 @@ var state = {
   selectedClientId: null, // cliente en consulta
   selectedPolicyId: null, // unidad seleccionada en el selector
   addingToClientId: null, // cliente al que se le agrega unidad
+  editingClientId: null,  // cliente cuyos datos se están corrigiendo
+  editingPolicyId: null,  // póliza/unidad cuyos datos se están corrigiendo
   pendingPdfFile: null,   // File elegido en el formulario, aún sin guardar
   search: "",
   filtroVigencia: "todas",
@@ -737,6 +741,7 @@ function renderClients(){
       '<div class="units-count">' + c.polizas.length + (c.polizas.length === 1 ? " unidad registrada" : " unidades registradas") + "</div>" +
       '<div class="row">' +
         '<button class="btn small" type="button" data-action="consultar" data-client="' + esc(c.id) + '">' + (esSel ? "Consultando" : "Consultar unidades") + "</button>" +
+        '<button class="btn secondary small" type="button" data-action="editar-cliente" data-client="' + esc(c.id) + '">Corregir datos</button>' +
         '<button class="btn secondary small" type="button" data-action="agregar" data-client="' + esc(c.id) + '">Agregar unidad</button>' +
         '<button class="btn danger small" type="button" data-action="borrar-cliente" data-client="' + esc(c.id) + '">Eliminar cliente</button>' +
       "</div>";
@@ -797,6 +802,7 @@ function renderDetalle(c, polizas){
       "<div><dt>Vencimiento</dt><dd>" + fechaLarga(sel.vencimiento) + "</dd></div>" +
     "</dl>" +
     '<div class="row">' + pdfBtns +
+      '<button class="btn secondary small" type="button" data-action="editar-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Corregir datos de esta unidad</button>' +
       '<button class="btn wa small" type="button" data-action="wa-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Mandar póliza por WhatsApp</button>' +
       '<button class="btn danger small" type="button" data-action="borrar-poliza" data-client="' + esc(c.id) + '" data-pol="' + esc(sel.id) + '">Eliminar esta póliza</button>' +
     "</div>" +
@@ -873,14 +879,94 @@ function limpiarPantalla(){
   state.selectedClientId = null;
   state.selectedPolicyId = null;
   state.addingToClientId = null;
+  state.editingClientId = null;
+  state.editingPolicyId = null;
   state.pendingPdfFile = null;
   $("clientForm").reset();
+  restaurarFormularioCliente();
   $("policyForm").reset();
   $("pdfReadBadge").classList.remove("show");
+  $("currentPdfNote").classList.add("hidden");
   $("policyCard").classList.add("hidden");
   render();
   window.scrollTo({top:0, behavior:"smooth"});
   setTimeout(function(){ $("cNombre").focus(); }, 250);
+}
+
+/* ============ Corrección de datos (cliente) ============ */
+function restaurarFormularioCliente(){
+  $("clientCardTitle").textContent = "Registrar cliente nuevo";
+  $("clientFormHint").textContent = "El cliente se registra una sola vez. Después le agregas cada unidad con su póliza, una por una.";
+  $("saveClientBtn").textContent = "Guardar cliente y agregar su unidad";
+  $("cancelClientEditBtn").classList.add("hidden");
+}
+function abrirEdicionCliente(clientId){
+  var c = clientePorId(clientId);
+  if(!c) return;
+  state.editingClientId = clientId;
+  $("cNombre").value = c.nombre || "";
+  $("cTelefono").value = c.telefono || "";
+  $("clientCardTitle").textContent = "Corregir datos del cliente";
+  $("clientFormHint").textContent = "Estás corrigiendo los datos de " + c.nombre + ". Cambia el nombre o el teléfono y toca “Guardar correcciones”. Sus unidades y pólizas no cambian.";
+  $("saveClientBtn").textContent = "Guardar correcciones";
+  $("cancelClientEditBtn").classList.remove("hidden");
+  $("clientCard").scrollIntoView({behavior:"smooth", block:"start"});
+  setTimeout(function(){ $("cNombre").focus(); }, 300);
+}
+function cancelarEdicionCliente(){
+  state.editingClientId = null;
+  $("clientForm").reset();
+  restaurarFormularioCliente();
+}
+$("cancelClientEditBtn").addEventListener("click", cancelarEdicionCliente);
+
+/* ============ Corrección de datos (unidad / póliza) ============ */
+function restaurarFormularioPoliza(){
+  $("policyCardTitle").textContent = "Agregar unidad y póliza";
+  $("savePolicyBtn").textContent = "Guardar póliza";
+  $("currentPdfNote").classList.add("hidden");
+  $("currentPdfNote").textContent = "";
+}
+function abrirEdicionPoliza(clientId, polId){
+  var r = buscarPoliza(clientId, polId);
+  if(!r.cliente || !r.poliza) return;
+  var p = r.poliza;
+  state.addingToClientId = clientId;
+  state.editingPolicyId = polId;
+  state.selectedClientId = clientId;
+  state.selectedPolicyId = polId;
+  state.pendingPdfFile = null;
+  $("policyForm").reset();
+  $("pdfReadBadge").classList.remove("show");
+  $("policyClientName").textContent = r.cliente.nombre;
+  $("policyCardTitle").textContent = "Corregir datos de la unidad y su póliza";
+  $("savePolicyBtn").textContent = "Guardar correcciones";
+  $("pUnidad").value = p.unidad || "";
+  var selAs = $("pAseguradora");
+  selAs.value = p.aseguradora || "";
+  if(p.aseguradora && selAs.value !== p.aseguradora){
+    var opt = document.createElement("option");
+    opt.value = p.aseguradora;
+    opt.textContent = p.aseguradora;
+    selAs.appendChild(opt);
+    selAs.value = p.aseguradora;
+  }
+  $("pPlacas").value = p.placas || "";
+  $("pEconomico").value = p.economico || "";
+  $("pNumero").value = p.numeroPoliza || "";
+  $("pInicio").value = p.inicio || "";
+  $("pVencimiento").value = p.vencimiento || "";
+  var notaPdf = $("currentPdfNote");
+  if(p.pdfId){
+    notaPdf.textContent = "PDF actual: " + (p.pdfName || "póliza guardada") + ". Si eliges otro archivo abajo, el PDF se reemplaza; si no eliges ninguno, se conserva el actual.";
+  }else{
+    notaPdf.textContent = "Esta póliza no tiene PDF guardado. Puedes adjuntar uno abajo si lo tienes.";
+  }
+  notaPdf.classList.remove("hidden");
+  $("policyCard").classList.remove("hidden");
+  render();
+  $("policyCard").scrollIntoView({behavior:"smooth", block:"start"});
+  setTimeout(function(){ $("pUnidad").focus(); }, 300);
 }
 
 /* ============ Formularios ============ */
@@ -890,6 +976,21 @@ $("clientForm").addEventListener("submit", function(ev){
   var nombre = $("cNombre").value.trim();
   var telefono = $("cTelefono").value.trim();
   if(!nombre || !telefono){ toast("Escribe el nombre y el teléfono del cliente."); return; }
+  if(state.editingClientId){
+    var editado = clientePorId(state.editingClientId);
+    if(!editado){ cancelarEdicionCliente(); toast("Ese cliente ya no existe."); return; }
+    var btnE = $("saveClientBtn");
+    btnE.disabled = true;
+    guardarClienteEnFirestore({id:editado.id, nombre:nombre, telefono:telefono, polizas:editado.polizas}).then(function(){
+      btnE.disabled = false;
+      cancelarEdicionCliente();
+      toast("Datos de " + nombre + " corregidos y guardados en Firebase.");
+    }).catch(function(e){
+      btnE.disabled = false;
+      toast("No se pudieron guardar los cambios en Firebase: " + e.message);
+    });
+    return;
+  }
   var telD = digits(telefono);
   var existente = null;
   state.clients.forEach(function(c){
@@ -923,7 +1024,12 @@ $("clientForm").addEventListener("submit", function(ev){
 function abrirFormularioPoliza(clientId){
   var c = clientePorId(clientId);
   state.addingToClientId = clientId;
+  state.editingPolicyId = null;
   state.selectedClientId = clientId;
+  state.pendingPdfFile = null;
+  $("policyForm").reset();
+  $("pdfReadBadge").classList.remove("show");
+  restaurarFormularioPoliza();
   $("policyClientName").textContent = c ? c.nombre : "—";
   $("policyCard").classList.remove("hidden");
   render();
@@ -932,9 +1038,11 @@ function abrirFormularioPoliza(clientId){
 }
 $("cancelPolicyBtn").addEventListener("click", function(){
   state.addingToClientId = null;
+  state.editingPolicyId = null;
   state.pendingPdfFile = null;
   $("policyForm").reset();
   $("pdfReadBadge").classList.remove("show");
+  restaurarFormularioPoliza();
   $("policyCard").classList.add("hidden");
 });
 
@@ -963,6 +1071,67 @@ $("policyForm").addEventListener("submit", function(ev){
   var btn = $("savePolicyBtn");
   btn.disabled = true;
 
+  /* ===== Modo corrección: se actualiza la póliza existente ===== */
+  if(state.editingPolicyId){
+    var original = null;
+    c.polizas.forEach(function(p){ if(p.id === state.editingPolicyId) original = p; });
+    if(!original){
+      btn.disabled = false;
+      toast("Esa póliza ya no existe.");
+      return;
+    }
+    var corregida = {
+      id: original.id,
+      unidad: unidad,
+      placas: $("pPlacas").value.trim().toUpperCase(),
+      economico: $("pEconomico").value.trim(),
+      aseguradora: aseguradora,
+      numeroPoliza: $("pNumero").value.trim(),
+      inicio: inicio,
+      vencimiento: vencimiento,
+      pdfId: original.pdfId || "",
+      pdfName: original.pdfName || ""
+    };
+    var pdfAnteriorId = original.pdfId || "";
+    var guardarCorregida = function(){
+      var nuevas = c.polizas.map(function(p){ return p.id === corregida.id ? corregida : p; });
+      guardarClienteEnFirestore({id:c.id, nombre:c.nombre, telefono:c.telefono, polizas:nuevas}).then(function(){
+        btn.disabled = false;
+        if(pdfAnteriorId && pdfAnteriorId !== corregida.pdfId) idbDelete(pdfAnteriorId).catch(function(){});
+        var polIdGuardada = corregida.id;
+        state.editingPolicyId = null;
+        state.addingToClientId = null;
+        state.pendingPdfFile = null;
+        $("policyForm").reset();
+        $("pdfReadBadge").classList.remove("show");
+        restaurarFormularioPoliza();
+        $("policyCard").classList.add("hidden");
+        state.selectedClientId = c.id;
+        state.selectedPolicyId = polIdGuardada;
+        state.mostrarClientes = true;
+        render();
+        var el = $("client-" + c.id);
+        if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+        toast("Datos corregidos y guardados en Firebase: " + corregida.unidad + ".");
+      }).catch(function(e){
+        btn.disabled = false;
+        toast("No se pudieron guardar los cambios en Firebase: " + e.message);
+      });
+    };
+    if(state.pendingPdfFile){
+      corregida.pdfId = uid("pdf");
+      corregida.pdfName = state.pendingPdfFile.name;
+      idbPut(corregida.pdfId, state.pendingPdfFile).then(guardarCorregida).catch(function(){
+        btn.disabled = false;
+        toast("No se pudo guardar el PDF nuevo en este navegador. Los cambios no se guardaron; inténtalo de nuevo.");
+      });
+    }else{
+      guardarCorregida();
+    }
+    return;
+  }
+
+  /* ===== Modo nuevo: se agrega la póliza ===== */
   var poliza = {
     id: uid("pol"),
     unidad: unidad,
@@ -1060,6 +1229,8 @@ document.addEventListener("click", function(ev){
     }
   }
   else if(action === "agregar"){ abrirFormularioPoliza(clientId); }
+  else if(action === "editar-cliente"){ abrirEdicionCliente(clientId); }
+  else if(action === "editar-poliza"){ abrirEdicionPoliza(clientId, polId); }
   else if(action === "unidad"){
     state.selectedClientId = clientId;
     state.selectedPolicyId = polId;
@@ -1078,7 +1249,16 @@ document.addEventListener("click", function(ev){
         return state.db.collection(COLLECTION).doc(clientId).delete();
       }).then(function(){
         if(state.selectedClientId === clientId){ state.selectedClientId = null; state.selectedPolicyId = null; }
-        if(state.addingToClientId === clientId){ state.addingToClientId = null; $("policyCard").classList.add("hidden"); }
+        if(state.editingClientId === clientId) cancelarEdicionCliente();
+        if(state.addingToClientId === clientId){
+          state.addingToClientId = null;
+          state.editingPolicyId = null;
+          state.pendingPdfFile = null;
+          $("policyForm").reset();
+          $("pdfReadBadge").classList.remove("show");
+          restaurarFormularioPoliza();
+          $("policyCard").classList.add("hidden");
+        }
         toast("Cliente eliminado.");
       }).catch(function(e){ toast("No se pudo eliminar: " + e.message); });
     });
@@ -1091,6 +1271,15 @@ document.addEventListener("click", function(ev){
       var pdfId = r.poliza.pdfId;
       guardarClienteEnFirestore({id:r.cliente.id, nombre:r.cliente.nombre, telefono:r.cliente.telefono, polizas:restantes}).then(function(){
         if(pdfId) idbDelete(pdfId).catch(function(){});
+        if(state.editingPolicyId === polId){
+          state.editingPolicyId = null;
+          state.addingToClientId = null;
+          state.pendingPdfFile = null;
+          $("policyForm").reset();
+          $("pdfReadBadge").classList.remove("show");
+          restaurarFormularioPoliza();
+          $("policyCard").classList.add("hidden");
+        }
         state.selectedPolicyId = restantes.length ? restantes[0].id : null;
         toast("Póliza eliminada.");
       }).catch(function(e){ toast("No se pudo eliminar: " + e.message); });
